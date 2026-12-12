@@ -16,6 +16,8 @@ Replace `sample.json` with a JSON file following the same structure. The app pri
 
 Each reading is an ISO timestamp with an explicit offset and a nonnegative millimeter amount. A gap of at least the requested hours between positive readings starts a new event.
 
+Each storm includes its total rainfall, elapsed hours between the first and last positive readings, the count of positive readings, and the largest single reading. Event boundaries use actual elapsed time across different UTC offsets.
+
 ## Verify
 
 Run `python check.py` with Python 3.11 or newer after the build step when applicable. The check verifies the bundled scenario and confirms that an invalid input returns an error.

@@ -1,10 +1,11 @@
 from datetime import datetime, timedelta
-from math import isfinite
+from math import fsum, isfinite
 
 def analyze(data):
     gap = data["gapHours"]
     if type(gap) not in (int,float) or not isfinite(gap) or not 0 < gap < 8760:
-        raise ValueError("gapHours must be between zero and 8760")
+        raise ValueError("gapHours must be greater than zero and less than 8760")
+    hour = timedelta(hours=1)
     readings = []
     for stamp, amount in data["readings"]:
         moment = datetime.fromisoformat(stamp)
@@ -13,17 +14,26 @@ def analyze(data):
         readings.append((moment, amount))
     if len({moment for moment, _ in readings}) != len(readings):
         raise ValueError("Duplicate timestamp")
-    storms = []
-    last = None
+    events = []
     for moment, amount in sorted(readings):
         if not amount:
             continue
-        if last is None or moment - last >= timedelta(hours=gap):
-            storms.append({"start":moment.isoformat(), "end":moment.isoformat(), "mm":0})
-        storms[-1]["end"] = moment.isoformat()
-        storms[-1]["mm"] += amount
-        last = moment
-    return {"events":len(storms),"totalMm":round(sum(item["mm"] for item in storms),4),"storms":storms}
+        if not events or (moment - events[-1][-1][0]) / hour >= gap:
+            events.append([])
+        events[-1].append((moment, amount))
+    storms = []
+    for event in events:
+        start, end = event[0][0], event[-1][0]
+        amounts = [amount for _, amount in event]
+        storms.append({
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+            "mm": fsum(amounts),
+            "durationHours": round((end - start) / hour, 12),
+            "wetReadings": len(amounts),
+            "peakReadingMm": max(amounts),
+        })
+    return {"events": len(storms), "totalMm": round(fsum(item["mm"] for item in storms), 4), "storms": storms}
 
 if __name__ == "__main__":
     import json
