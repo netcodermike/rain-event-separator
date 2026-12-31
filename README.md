@@ -4,6 +4,14 @@ Group timestamped rainfall readings into storms using a configurable dry gap.
 
 ![Sample run from Rain Event Separator](docs/demo.webp)
 
+## Interactive explorer
+
+[Open the browser version](https://surfingcoder.com/apps/rain-event-separator/) or open `index.html` directly from a local checkout. The page runs offline without a server. Adjust the dry gap to see when hourly rainfall readings belong to one event or split into several.
+
+Use **Download input** to save the current example as JSON for the CLI. Open **Inspect results** for the numerical breakdown. The browser controls cover a bounded example. The command-line interface below supports the full input format.
+
+![Storm separation](docs/explorer.webp)
+
 ## Run
 
 Install Python 3.11 or newer. Run these commands from the repository root.
@@ -21,3 +29,5 @@ Each storm includes its total rainfall, elapsed hours between the first and last
 ## Verify
 
 Run `python check.py` with Python 3.11 or newer after the build step when applicable. The check verifies the bundled scenario and confirms that an invalid input returns an error.
+
+After building the CLI as described above, run `node --test explorer.test.cjs` with Node.js 22 or newer to check the interactive model, edge case and exported inputs against the original program.
